@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Solar System</title>
+
+<!-- ============================================================
+     FONTS
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+============================================================ */
+:root {
+  --space-bg: #020408;
+  --card-bg: rgba(5, 15, 30, 0.7);
+  --border: rgba(100, 180, 255, 0.12);
+  --text-primary: #e8f4ff;
+  --text-secondary: #8ab4d4;
+  --accent: #4fc3f7;
+  --glow: rgba(79, 195, 247, 0.25);
+  --separator: rgba(79, 195, 247, 0.15);
+  --font-heading: 'Orbitron', 'Gotham', 'Helvetica Neue', Helvetica, sans-serif;
+  --font-body: 'Exo 2', 'Helvetica Neue', Helvetica, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--space-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.75;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   STAR FIELD
+============================================================ */
+#star-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   SITE WRAPPER
+============================================================ */
+.site-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   HERO / HEADER
+============================================================ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+}
+
+.hero-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(79,195,247,0.08);
+  animation: orbit-spin 60s linear infinite;
+  pointer-events: none;
+}
+.hero-orbit:nth-child(1) { width: 320px; height: 320px; animation-duration: 40s; }
+.hero-orbit:nth-child(2) { width: 520px; height: 520px; animation-duration: 70s; animation-direction: reverse; }
+.hero-orbit:nth-child(3) { width: 720px; height: 720px; animation-duration: 100s; }
+
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.hero-sun {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7c0, #ffcc02 30%, #ff8c00 60%, #b84400);
+  box-shadow:
+    0 0 40px 15px rgba(255,180,0,0.5),
+    0 0 100px 40px rgba(255,120,0,0.25),
+    0 0 200px 80px rgba(255,60,0,0.1);
+  animation: sun-pulse 4s ease-in-out infinite alternate;
+  margin-bottom: 2.5rem;
+}
+
+@keyframes sun-pulse {
+  from { box-shadow: 0 0 40px 15px rgba(255,180,0,0.5), 0 0 100px 40px rgba(255,120,0,0.25); }
+  to   { box-shadow: 0 0 60px 25px rgba(255,180,0,0.7), 0 0 140px 60px rgba(255,120,0,0.35); }
+}
+
+.hero-title {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #fff 0%, #a8d8ff 40%, #4fc3f7 70%, #0d6efd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+
+.hero-sub {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.9rem, 2vw, 1.15rem);
+  color: var(--text-secondary);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: bounce 2s ease-in-out infinite;
+}
+.scroll-hint svg { opacity: 0.5; }
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ============================================================
+   PLANET SECTIONS
+============================================================ */
+.planet-section {
+  position: relative;
+  padding: 6rem 0;
+}
+
+.planet-section::after {
+  content: '';
+  display: block;
+  width: 80%;
+  max-width: 900px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--separator) 20%, var(--accent) 50%, var(--separator) 80%, transparent);
+  margin: 0 auto;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.planet-section:last-child::after { display: none; }
+
+.planet-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 5rem;
+}
+
+/* Alternating layout */
+.planet-section:nth-child(even) .planet-container { flex-direction: row-reverse; }
+
+/* ---- Planet Visual ---- */
+.planet-visual {
+  flex: 0 0 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.planet-glow-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(79,195,247,0.1);
+  animation: glow-ring-spin 20s linear infinite;
+  pointer-events: none;
+}
+.planet-glow-ring:nth-child(1) { width: 110%; height: 110%; animation-duration: 15s; }
+.planet-glow-ring:nth-child(2) { width: 130%; height: 130%; animation-duration: 25s; animation-direction: reverse; border-color: rgba(79,195,247,0.05); }
+
+@keyframes glow-ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.planet-sphere {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  animation: planet-rotate 18s linear infinite;
+  cursor: pointer;
+  transition: transform 0.4s ease, filter 0.4s ease;
+  flex-shrink: 0;
+}
+
+.planet-sphere:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2) drop-shadow(0 0 30px var(--planet-color, #4fc3f7));
+}
+
+@keyframes planet-rotate {
+  from { background-position-x: 0%; }
+  to   { background-position-x: 200%; }
+}
+
+/* Rings for Saturn */
+.planet-rings-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.saturn-rings {
+  position: absolute;
+  width: 320px;
+  height: 80px;
+  border-radius: 50%;
+  border: 18px solid rgba(210,180,120,0.35);
+  box-shadow: 0 0 0 6px rgba(210,180,120,0.15), 0 0 0 12px rgba(210,180,120,0.07);
+  transform: rotateX(70deg);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---- Planet Info ---- */
+.planet-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.planet-number {
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.6;
+  margin-bottom: 0.5rem;
+}
+
+.planet-name {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.planet-description {
+  font-size: clamp(0.875rem, 1.4vw, 0.975rem);
+  color: var(--text-secondary);
+  line-height: 1.85;
+  font-weight: 300;
+}
+
+.planet-description strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============================================================
+   PLANET COLOR THEMES
+============================================================ */
+/* Sun */
+[data-planet="sun"] .planet-sphere {
+  background: radial-gradient(circle at 40% 40%, #fff7c0, #ffcc02 30%, #ff8c00 65%, #b84400),
+              url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='t'%3E%3CfeTurbulence baseFrequency='0.025' numOctaves='4' seed='2'/%3E%3CfeColorMatrix type='saturate' values='3'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23t)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #ff8c00;
+  box-shadow: 0 0 40px 10px rgba(255,140,0,0.4);
+}
+[data-planet="sun"] .planet-name { color: #ffd060; }
+
+/* Mercury */
+[data-planet="mercury"] .planet-sphere {
+  background:
+    repeating-linear-gradient(45deg, rgba(180,160,140,0.3) 0px, transparent 3px, transparent 8px),
+    linear-gradient(135deg, #8a7a6a 0%, #b8a898 35%, #7a6a5a 60%, #9a8a7a 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #b8a898;
+}
+
+/* Venus */
+[data-planet="venus"] .planet-sphere {
+  background:
+    repeating-linear-gradient(170deg, rgba(200,150,80,0.4) 0px, transparent 4px, transparent 12px),
+    linear-gradient(135deg, #c8963c 0%, #e8c870 30%, #d4a040 65%, #c07830 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #d4a040;
+  box-shadow: 0 0 20px 5px rgba(200,160,50,0.3);
+}
+[data-planet="venus"] .planet-name { color: #e8c870; }
+
+/* Earth */
+[data-planet="earth"] .planet-sphere {
+  background:
+    repeating-linear-gradient(20deg, rgba(30,100,200,0.5) 0px, transparent 5px, transparent 15px),
+    repeating-linear-gradient(80deg, rgba(50,160,80,0.4) 0px, transparent 8px, transparent 20px),
+    linear-gradient(135deg, #1e4fc8 0%, #2196f3 25%, #4caf50 50%, #1565c0 75%, #0d47a1 100%);
+  background-size: 200% 100%, 200% 100%, 200% 100%;
+  --planet-color: #2196f3;
+  box-shadow: 0 0 25px 8px rgba(33,150,243,0.3);
+}
+[data-planet="earth"] .planet-name { color: #4fc3f7; }
+
+/* Mars */
+[data-planet="mars"] .planet-sphere {
+  background:
+    repeating-linear-gradient(160deg, rgba(120,50,20,0.5) 0px, transparent 4px, transparent 14px),
+    linear-gradient(135deg, #c0402a 0%, #e05030 30%, #b83820 60%, #d04828 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #e05030;
+  box-shadow: 0 0 20px 5px rgba(200,70,40,0.35);
+}
+[data-planet="mars"] .planet-name { color: #ff7055; }
+
+/* Jupiter */
+[data-planet="jupiter"] .planet-sphere {
+  background:
+    repeating-linear-gradient(0deg, rgba(160,110,70,0.6) 0px, transparent 6px, transparent 16px),
+    repeating-linear-gradient(0deg, rgba(220,180,130,0.3) 0px, transparent 10px, transparent 24px),
+    linear-gradient(135deg, #d4a060 0%, #c88040 25%, #e8c090 45%, #b86820 65%, #d09050 100%);
+  background-size: 200% 100%, 200% 100%, 200% 100%;
+  --planet-color: #d4a060;
+  box-shadow: 0 0 25px 8px rgba(200,140,60,0.3);
+}
+[data-planet="jupiter"] .planet-name { color: #e8c090; }
+
+/* Saturn */
+[data-planet="saturn"] .planet-sphere {
+  background:
+    repeating-linear-gradient(0deg, rgba(180,150,100,0.4) 0px, transparent 5px, transparent 14px),
+    linear-gradient(135deg, #c8b070 0%, #d8c080 30%, #c0a050 65%, #e0c888 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #d8c080;
+  box-shadow: 0 0 20px 5px rgba(200,180,80,0.25);
+}
+[data-planet="saturn"] .planet-name { color: #e0c888; }
+
+/* Uranus */
+[data-planet="uranus"] .planet-sphere {
+  background:
+    repeating-linear-gradient(175deg, rgba(100,200,200,0.3) 0px, transparent 6px, transparent 18px),
+    linear-gradient(135deg, #50c8c8 0%, #7adada 35%, #40b8b8 65%, #60cccc 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #7adada;
+  box-shadow: 0 0 20px 5px rgba(90,200,200,0.3);
+}
+[data-planet="uranus"] .planet-name { color: #7adada; }
+
+/* Neptune */
+[data-planet="neptune"] .planet-sphere {
+  background:
+    repeating-linear-gradient(170deg, rgba(30,70,200,0.5) 0px, transparent 5px, transparent 15px),
+    linear-gradient(135deg, #1a3eb0 0%, #2050d0 30%, #1a34a8 60%, #2858d8 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #2050d0;
+  box-shadow: 0 0 25px 8px rgba(30,80,200,0.4);
+}
+[data-planet="neptune"] .planet-name { color: #5588ff; }
+
+/* Pluto */
+[data-planet="pluto"] .planet-sphere {
+  background:
+    repeating-linear-gradient(50deg, rgba(180,120,100,0.4) 0px, transparent 5px, transparent 16px),
+    linear-gradient(135deg, #8a7060 0%, #a08070 35%, #786050 65%, #c09080 100%);
+  background-size: 200% 100%, 200% 100%;
+  --planet-color: #a08070;
+}
+[data-planet="pluto"] .planet-name { color: #c0a090; }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+.site-footer {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: rgba(138, 180, 212, 0.35);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-family: var(--font-heading);
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 800px) {
+  .planet-container,
+  .planet-section:nth-child(even) .planet-container {
+    flex-direction: column !important;
+    gap: 3rem;
+    text-align: center;
+  }
+
+  .planet-visual { flex: none; }
+  .planet-sphere { width: 160px; height: 160px; }
+  .saturn-rings { width: 260px; height: 65px; }
+
+  .planet-section { padding: 4rem 0; }
+}
+
+@media (max-width: 480px) {
+  .planet-sphere { width: 130px; height: 130px; }
+  .saturn-rings { width: 210px; height: 52px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     STAR CANVAS
+============================================================ -->
+<canvas id="star-canvas"></canvas>
+
+<div class="site-wrapper">
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <header class="hero">
+    <div class="hero-orbit"></div>
+    <div class="hero-orbit"></div>
+    <div class="hero-orbit"></div>
+    <div class="hero-sun"></div>
+    <h1 class="hero-title">The Solar System</h1>
+    <p class="hero-sub">A journey through space &amp; planetary science</p>
+    <div class="scroll-hint">
+      <span>Explore</span>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 4v12M5 11l5 5 5-5" stroke="#4fc3f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       PLANETS — injected by JS
+  ============================================================ -->
+  <main id="planets-root"></main>
+
+  <footer class="site-footer">
+    <p>Our Solar System · 8 Planets + The Sun + Pluto</p>
+  </footer>
+
+</div><!-- /.site-wrapper -->
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ---- Star Canvas ---- */
+(function () {
+  const canvas = document.getElementById('star-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    const count = Math.floor((W * H) / 4000);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.4 + 0.2,
+        alpha: Math.random() * 0.8 + 0.2,
+        speed: Math.random() * 0.003 + 0.001,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.012;
+    for (const s of stars) {
+      const a = s.alpha * (0.6 + 0.4 * Math.sin(t * s.speed * 100 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,225,255,${a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+/* ---- Planet Data ---- */
+const planets = [
+  {
+    id: 'sun',
+    name: 'The Sun',
+    description: `The Sun is a <strong>4.6-billion-year-old</strong> nuclear enigma that defies common logic, starting with the <strong>Coronal Heating Paradox</strong>: while its surface sits at about <strong>5,500°C</strong>, its outer atmosphere (the corona) mysteriously spikes to over <strong>1,000,000°C</strong> — akin to walking away from a campfire and feeling the air get hotter. Containing <strong>99.86%</strong> of our solar system's mass, the Sun's core is so dense — <strong>150 times denser than water</strong> — that it creates a "Random Walk" for photons; a single particle of light can take up to <strong>170,000 years</strong> to bounce its way out before beginning its 8-minute journey to Earth. Despite losing <strong>4 million tons of mass every second</strong> to energy conversion, this stable, chaotic furnace will continue to power our world for another 5 billion years.`,
+  },
+  {
+    id: 'mercury',
+    name: 'Mercury',
+    description: `Mercury is a planet of extreme contradictions — the smallest and innermost member of our solar system, orbiting the Sun at a blistering average distance of only <strong>58 million kilometers</strong>. Without a substantial atmosphere to trap heat, it experiences the most drastic temperature swings in the planetary neighborhood: soaring to a scorching <strong>430°C</strong> during the day before plummeting to <strong>−180°C</strong> at night. Despite its proximity to the Sun, one of its most bizarre secrets is the existence of <strong>water ice</strong> hidden within permanently shadowed polar craters. Mercury is a "cannonball" planet — its massive iron core occupies nearly <strong>85%</strong> of its radius. Its highly elliptical orbit causes the Sun to appear to rise, briefly set, and then rise again — a <strong>"double sunrise"</strong> that defies earthly logic.`,
+  },
+  {
+    id: 'venus',
+    name: 'Venus',
+    description: `Often described as Earth's <strong>"evil twin,"</strong> Venus is a world of nightmarish extremes where a <strong>runaway greenhouse effect</strong> traps heat so efficiently it is actually hotter than Mercury, despite being twice as far from the Sun. Surface temperatures average a constant <strong>465°C</strong>, hot enough to melt lead, while atmospheric pressure reaches <strong>90 times</strong> that of Earth — equivalent to being 3,000 feet underwater. The opaque clouds are made not of water, but of <strong>sulfuric acid</strong>, which produce acid rain that evaporates before hitting the ground. Venus is the only planet that rotates <strong>clockwise (retrograde)</strong>, and a single day on Venus lasts longer than its entire year. High-altitude winds whip around the planet at <strong>360 km/h</strong>, completing a full circle every four Earth days.`,
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    description: `Earth is far more than a "blue marble" — it is a finely-tuned geological machine and the only known place in the universe where <strong>plate tectonics</strong> actually function, acting like a global thermostat that prevents our world from becoming a frozen wasteland or a Venus-style furnace. The planet is technically "leaky," losing approximately <strong>90 tons of hydrogen and helium</strong> to space every day, yet protected by a massive <strong>magnetosphere</strong> generated by a spinning ball of molten iron the size of Mars at its center. This inner core is as hot as the surface of the Sun (<strong>6,000°C</strong>), yet pressure keeps the iron as a solid crystal. Earth is the only place where water can simultaneously exist as <strong>solid, liquid, and gas</strong> on the surface, and it is struck by lightning over <strong>8 million times a day</strong>.`,
+  },
+  {
+    id: 'mars',
+    name: 'Mars',
+    description: `Mars is a world of haunting geological extremes, famously known as the <strong>"Red Planet"</strong> due to iron oxide (rust) in its soil — yet its most striking visual secret is its <strong>blue sunsets</strong>, caused by fine dust particles that scatter light in the exact opposite way as Earth's. It is home to <strong>Olympus Mons</strong>, a shield volcano nearly <strong>25 kilometers high</strong> — three times the height of Mount Everest — and roughly the size of Arizona. Every winter, <strong>25–30% of Mars' atmospheric carbon dioxide</strong> freezes directly out of the air, causing the entire planet's atmospheric pressure to drop significantly. Perhaps the most baffling modern mystery is the <strong>"methane burps"</strong> detected by the Curiosity rover — spikes that vanish in seasonal patterns, leading scientists to wonder if the gas is released by geological reactions or, more provocatively, by <strong>microbial life</strong> hidden in the Martian subsurface.`,
+  },
+  {
+    id: 'jupiter',
+    name: 'Jupiter',
+    description: `Jupiter is the undisputed king of the solar system — so massive it contains more than <strong>twice the mass of all other planets combined</strong>. Deep within its belly, pressure forces hydrogen into a bizarre state called <strong>liquid metallic hydrogen</strong>, creating an ocean that generates the most powerful magnetic field of any planet — <strong>20,000 times stronger than Earth's</strong>, with a "tail" that reaches all the way to Saturn's orbit. The famous <strong>Great Red Spot</strong> is a spinning anticyclonic storm raging for at least 300 years, but it is currently a "shrinking giant" — once large enough to swallow three Earths, now barely wider than one. Scientists believe that intense lightning storms create <strong>"diamond rain"</strong> — carbon hardening into diamonds as it falls through the crushing depths, potentially forming "diamondbergs" floating in a liquid metallic sea. Jupiter also acts as the solar system's <strong>"vacuum cleaner,"</strong> deflecting dangerous comets and asteroids away from Earth.`,
+  },
+  {
+    id: 'saturn',
+    name: 'Saturn',
+    description: `Saturn is the solar system's "crowning jewel" — despite its gargantuan size, its average density is <strong>lower than that of water</strong>, meaning it would float in a large enough bathtub. Its iconic rings span <strong>282,000 km</strong> but are only <strong>10 to 30 meters thick</strong> on average — billions of particles from microscopic dust to house-sized mountains of nearly pure water ice, orbiting at up to <strong>72,000 km/h</strong>. At Saturn's north pole lies one of the universe's most baffling mysteries: <strong>The Hexagon</strong> — a permanent, six-sided jet stream larger than two Earths combined. Saturn emits <strong>2.5 times more energy</strong> than it receives from the Sun, believed to be powered by <strong>"helium rain"</strong> releasing gravitational heat as droplets fall toward the core. Its moon <strong>Titan</strong> is the only moon in the solar system with a thick atmosphere and stable liquid methane rivers on its surface.`,
+  },
+  {
+    id: 'uranus',
+    name: 'Uranus',
+    description: `Uranus is the solar system's "rebel" — a frozen giant that rolls around the Sun on its side with an extreme <strong>axial tilt of 98 degrees</strong>, creating the most radical seasons in the known planetary neighborhood: at its poles, the Sun does not set for <strong>42 Earth years</strong> at a time, followed by 42 years of total darkness. Surprisingly, Uranus is the <strong>coldest planet</strong> in the solar system, with temperatures dropping to <strong>−224°C</strong> — even lower than the more distant Neptune — suggesting it lacks an internal heat source. Beneath its atmosphere of hydrogen, helium, and methane, Uranus hosts a massive slushy ocean of <strong>"hot ice"</strong> under immense pressure, where <strong>showers of solid diamonds</strong> rain through the mantle. Its magnetic field is "shattered" and lopsided — tilted 60 degrees away from the planet's axis — creating a chaotic magnetosphere that opens and closes daily as the planet rolls through the solar wind.`,
+  },
+  {
+    id: 'neptune',
+    name: 'Neptune',
+    description: `Neptune is the solar system's "Screaming Blue Giant" — defined by violent, supersonic winds reaching speeds of over <strong>2,100 km/h</strong>, faster than the speed of sound on Earth. Though the most distant planet, Neptune is a geological paradox because it is actually <strong>warmer than Uranus</strong>, radiating 2.6 times more heat than it receives from the Sun. Its vivid cobalt blue color is caused by a still-unidentified <strong>"extra ingredient"</strong> in its atmosphere. Neptune is home to <strong>"The Great Dark Spot,"</strong> a massive Earth-sized storm that appears and disappears every few years. Its moon <strong>Triton</strong> is the only large moon that orbits retrograde — captured from the Kuiper Belt billions of years ago — and features <strong>cryovolcanoes</strong> that erupt plumes of liquid nitrogen 8 km into the thin atmosphere. Neptune's magnetic field is tilted at a wild <strong>47-degree angle</strong> and off-center, "wobbling" as the planet rotates every 16 hours.`,
+  },
+  {
+    id: 'pluto',
+    name: 'Pluto',
+    description: `Pluto is a "rebel" of the Kuiper Belt that refuses to follow standard planetary logic — smaller than <strong>Earth's Moon</strong>, yet possessing geological and atmospheric complexity that rivals the major planets. Its most striking feature is the massive, heart-shaped nitrogen glacier known as <strong>Sputnik Planitia</strong>, so geologically active it lacks impact craters, constantly being "resurfaced" by convection currents of solid nitrogen that behave like a slow-moving fluid. Pluto hosts massive <strong>cryovolcanoes</strong> that spew a slushy mix of liquid water, ammonia, and methane, suggesting a <strong>subsurface liquid ocean</strong> may still exist beneath its icy crust. Its thin blue-tinted atmosphere of nitrogen actually <strong>freezes and falls as snow</strong> when the planet moves farther from the Sun — snow often tinted red by <strong>tholins</strong>, complex organic molecules. Pluto and its largest moon <strong>Charon</strong> orbit a common center of mass in empty space, making them a true <strong>binary system</strong> in a permanent cosmic dance.`,
+  },
+];
+
+/* ---- Render Planets ---- */
+const root = document.getElementById('planets-root');
+
+planets.forEach((planet, index) => {
+  const section = document.createElement('section');
+  section.className = 'planet-section';
+  section.setAttribute('data-planet', planet.id);
+
+  const isSaturn = planet.id === 'saturn';
+
+  const sphereHTML = isSaturn
+    ? `<div class="planet-rings-wrap">
+        <div class="planet-glow-ring"></div>
+        <div class="planet-glow-ring"></div>
+        <div class="planet-sphere"></div>
+        <div class="saturn-rings"></div>
+       </div>`
+    : `<div class="planet-visual">
+        <div class="planet-glow-ring"></div>
+        <div class="planet-glow-ring"></div>
+        <div class="planet-sphere"></div>
+       </div>`;
+
+  section.innerHTML = `
+    <div class="planet-container">
+      ${isSaturn
+        ? `<div class="planet-visual">${sphereHTML}</div>`
+        : sphereHTML
+      }
+      <div class="planet-info">
+        <p class="planet-number">Object ${String(index + 1).padStart(2, '0')} / ${planets.length}</p>
+        <h2 class="planet-name">${planet.name}</h2>
+        <p class="planet-description">${planet.description}</p>
+      </div>
+    </div>
+  `;
+
+  root.appendChild(section);
+});
+</script>
+</body>
+</html>
